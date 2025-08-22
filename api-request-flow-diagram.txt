@@ -1,0 +1,174 @@
+MASTERCARD IDENTITY INSIGHTS API REQUEST FLOW
+=====================================================
+
+STAKEHOLDERS & THEIR PARAMETER CONTRIBUTIONS:
+==============================================
+
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│    MERCHANT     │    │    ACQUIRER     │    │   CARDHOLDER    │    │  RISK ANALYST   │
+│                 │    │                 │    │                 │    │                 │
+│ • E-commerce    │    │ • Financial     │    │ • End customer  │    │ • Fraud         │
+│ • Retail        │    │   institution   │    │ • Device user   │    │   prevention    │
+│ • Transaction   │    │ • Payment       │    │ • Data subject  │    │ • Decision      │
+│   initiator     │    │   processor     │    │                 │    │   maker         │
+└─────┬───────────┘    └─────┬───────────┘    └─────┬───────────┘    └─────┬───────────┘
+      │                      │                      │                      │
+      │ PROVIDES             │ PROVIDES             │ PROVIDES             │ RECEIVES
+      │                      │                      │                      │
+      ▼                      ▼                      ▼                      ▲
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐          │
+│ TRANSACTION     │    │ PROCESSING      │    │ DEVICE &        │          │
+│ DETAILS         │    │ INFO            │    │ IDENTITY DATA   │          │
+│                 │    │                 │    │                 │          │
+│ • purchaseDate  │    │ • acquirerBin   │    │ • ipAddress     │          │
+│ • purchaseAmt   │    │ • acquirerMerch │    │ • userAgent     │          │
+│ • currency      │    │ • endCustomer   │    │ • timeZone      │          │
+│ • merchantName  │    │ • accountDetail │    │ • screenRes     │          │
+│ • countryCode   │    │                 │    │ • language      │          │
+│ • mcc           │    │                 │    │ • colorDepth    │          │
+└─────┬───────────┘    └─────┬───────────┘    │ • model         │          │
+      │                      │                │ • osVersion     │          │
+      │                      │                │                 │          │
+      │                      │                │ • cardHolder    │          │
+      │                      │                │ • primaryEmail  │          │
+      │                      │                │ • mobilePhone   │          │
+      │                      │                │ • billingAddr   │          │
+      │                      │                │ • shippingAddr  │          │
+      │                      │                └─────┬───────────┘          │
+      │                      │                      │                      │
+      └──────────────────────┼──────────────────────┘                      │
+                             │                                             │
+                             ▼                                             │
+                    ┌─────────────────────────────────────────────────────┐│
+                    │              API REQUEST STRUCTURE                  ││
+                    │                                                     ││
+                    │    POST /transactions                               ││
+                    │    https://idv.mastercard.com/identity/transactions ││
+                    │                                                     ││
+                    │    {                                                ││
+                    │      "purchaseDate": "20220721173228",              ││
+                    │      "purchaseAmount": "12345",                     ││
+                    │      "purchaseCurrency": "840",                     ││
+                    │      "purchaseCurrencyExponent": "2",               ││
+                    │      "merchantName": "Acme Inc",                    ││
+                    │      "merchantCountryCode": "840",                  ││
+                    │      "mcc": "0742",                                 ││
+                    │                                                     ││
+                    │      "acquirerMerchantId": "ACME",                  ││
+                    │      "acquirerBin": "444444",                       ││
+                    │      "endCustomerRefId": "45342",                   ││
+                    │                                                     ││
+                    │      "ipAddress": "198.51.100.42",                  ││
+                    │      "userAgent": "Mozilla/5.0...",                 ││
+                    │      "timeZone": "600",                             ││
+                    │      "screenResolution": "1024x820",                ││
+                    │      "language": "zh-TW",                           ││
+                    │      "colorDepth": 24,                              ││
+                    │      "model": "iPhone",                             ││
+                    │      "majorOsVersion": 12,                          ││
+                    │      "minorOsVersion": 0,                           ││
+                    │                                                     ││
+                    │      "cardHolderName": "John Doe",                  ││
+                    │      "primaryEmail": "john@email.com",              ││
+                    │      "mobilePhone": {                               ││
+                    │        "cc": "1",                                   ││
+                    │        "subscriber": "3143978691"                   ││
+                    │      },                                             ││
+                    │      "billingAddress": {...},                       ││
+                    │      "shippingAddress": {...}                       ││
+                    │    }                                                ││
+                    └─────────────────┬───────────────────────────────────┘│
+                                      │                                    │
+                                      ▼                                    │
+                    ┌─────────────────────────────────────────────────────┐│
+                    │              API RESPONSE                           ││
+                    │                                                     ││
+                    │    {                                                ││
+                    │      "id": "be3ad617-04ad-43e1-a438-79425b6511b6",  ││
+                    │      "deviceInsights": {                            ││
+                    │        "riskFactor": 2,                             ││
+                    │        "trustFactor": 5,                            ││
+                    │        "deviceInfo": {                              ││
+                    │          "deviceType": "iPhone",                    ││
+                    │          "country": "USA",                          ││
+                    │          "ipCarrier": "AT&T",                       ││
+                    │          "city": "Los Angeles"                      ││
+                    │        },                                           ││
+                    │        "alerts": [...]                              ││
+                    │      },                                             ││
+                    │      "individualInsights": {                        ││
+                    │        "scores": {                                  ││
+                    │          "ipRisk": { "score": 0.562 },              ││
+                    │          "identityRisk": { "score": 375 }           ││
+                    │        },                                           ││
+                    │        "primaryEmail": {                            ││
+                    │          "emailRisk": { "score": 0.445 },           ││
+                    │          "valid": true,                             ││
+                    │          "isDisposable": false                      ││
+                    │        },                                           ││
+                    │        "alerts": "...",                             ││
+                    │        "warnings": [...]                            ││
+                    │      }                                              ││
+                    │    }                                                ││
+                    └─────────────────┬───────────────────────────────────┘│
+                                      │                                    │
+                                      ▼                                    │
+                                ┌─────────────┐                           │
+                                │ RISK        │◀──────────────────────────┘
+                                │ INSIGHTS    │
+                                │             │
+                                │ • Risk      │
+                                │   scores    │
+                                │ • Trust     │
+                                │   factors   │
+                                │ • Device    │
+                                │   analysis  │
+                                │ • Identity  │
+                                │   analysis  │
+                                │ • Alerts &  │
+                                │   warnings  │
+                                └─────────────┘
+
+DATA FLOW SUMMARY:
+==================
+
+1. MERCHANT provides transaction context:
+   - When: purchase date/time
+   - What: amount, currency
+   - Where: merchant info, country, category
+
+2. ACQUIRER provides processing context:
+   - Who: merchant ID, bank identification
+   - How: account details, customer reference
+
+3. CARDHOLDER generates behavioral data:
+   - Device fingerprint: IP, browser, screen, OS
+   - Identity information: name, email, phone, addresses
+
+4. API PROCESSES all inputs and returns:
+   - Device insights: risk/trust factors, device analysis
+   - Individual insights: email/IP/identity risk scores
+   - Alerts and warnings for fraud prevention
+
+5. RISK ANALYST uses insights for:
+   - Pre-authorization decisions
+   - Fraud prevention
+   - Risk model improvement
+
+PARAMETER REQUIREMENTS:
+=======================
+
+REQUIRED (All transactions):
+- Transaction details (purchase data, merchant info)
+
+REQUIRED (For device insights):
+- ipAddress + userAgent
+
+OPTIONAL (Enhanced analysis):
+- All identity data (emails, phones, addresses)
+
+OUTPUT:
+- Comprehensive risk assessment
+- 0-1 scale risk scores  
+- 1-10 scale trust factors
+- Detailed behavioral analysis
